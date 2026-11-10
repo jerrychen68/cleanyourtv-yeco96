@@ -173,7 +173,13 @@ Cambios hechos en el sistema de una TV, no en el código. Cada uno se puede desh
   `settings put global hdmi_control_enabled 0`. Ya estaban en 0 `hdmi_control_auto_wakeup_enabled` y
   `hdmi_control_auto_device_off_enabled`.
 - **Deshacer:** `settings put global hdmi_control_enabled 1`.
-- **Por confirmar:** que mañana, en el primer encendido del día, ya no se apague. Si se apaga, el motivo que salga en el
+- **10 nov: no bastó.** Con CEC desactivado (`mHdmiControlEnabled: false` en `dumpsys hdmi_control`) la TV 2 volvió a apagarse
+  tras encenderla: `Going to sleep due to hdmi` a los ~100 s de arrancar (`up 3 min`), precedido de una llamada al servicio HDMI
+  (`HdmiControlService$BinderService`) y de `go to str direct for reason = 5` en el servicio de energía de Xiaomi. No hay app de
+  temporizador en la TV 2 y el launcher no llama a ningún apagado por HDMI. El origen sigue sin identificar; la hipótesis es el
+  CEC propio del fabricante (la HAL de CEC sigue viva), por algo conectado al HDMI. Prueba pendiente: desconectar el cable HDMI
+  de la TV 2 un día (y, si no, `hdmi_arc_control_enabled 0`).
+- **Por confirmar (antes):** que mañana, en el primer encendido del día, ya no se apague. Si se apaga, el motivo que salga en el
   registro será otro y hay que buscarlo ahí. En la TV 1 no hay un evento así en el registro actual; allí hay además una
   app de temporizador de sueño (`sleeptimer`) activa como servicio de accesibilidad, a revisar si se repite.
 - **No confundir con** el reloj de reposo del launcher (`home_idle_clock_minutes`, 2 minutos en el tema de la TV 2): es
