@@ -94,4 +94,78 @@
     </plurals>
     <string name="greeting_with_name">%1$s，%2$s</string>
     <string name="game_live">直播中</string>
+    <!-- yecoTV: Kids Mode -->
+    <string name="kid_set_pin">設定四位數家長密碼</string>
+    <string name="kid_repeat_pin">再次輸入密碼</string>
+    <string name="kid_enter_pin">請輸入家長密碼</string>
+    <string name="kid_wrong_pin">密碼錯誤</string>
+    <string name="kid_pins_differ">兩次輸入的密碼不一致，請重新輸入。</string>
+    <string name="kid_on_toast">兒童模式已開啟</string>
+    <string name="kid_off_toast">兒童模式已關閉</string>
+    <string name="kid_options">兒童模式設定</string>
+    <string name="kid_exit">關閉兒童模式</string>
+    <string name="kid_close">關閉</string>
+    <string name="kid_btn_off">兒童模式</string>
+    <string name="kid_btn_on">兒童模式・剩餘 %1$d 分鐘</string>
+    <string name="kid_pin_hint">使用上下鍵調整數字，按確定選取，按左鍵返回。</string>
+    <string name="kid_pin_changed">家長密碼已變更</string>
+    <string name="kid_change_pin">變更家長密碼</string>
+    <string name="kid_hour_1">小朋友今天已使用電視 1 小時</string>
+    <string name="kid_hour_2">小朋友今天已使用電視 2 小時</string>
+    <string name="kid_used">今日已觀看：%1$d 分鐘</string>
+    <string name="kid_adults">增加時間</string>
+    <string name="kid_pick_apps">允許小朋友使用的應用程式</string>
+    <string name="kid_pick_title">選擇兒童可使用的應用程式</string>
+    <string name="kid_pick_hint">按確定勾選或取消應用程式，按返回儲存。</string>
+    <string name="kid_wait">密碼錯誤次數過多，請等待 %1$d 秒後再試。</string>
+    <string name="kid_today_total">今日觀看時間：%1$s</string>
+    <string name="kid_service_name">兒童模式防護服務</string>
+    <string name="kid_service_description">統計小朋友的使用時間，並將未經允許的應用程式帶回兒童首頁。此服務只會辨識目前顯示的應用程式。</string>
+    <string name="kid_schedule_off">自動排程：關閉</string>
+    <string name="kid_schedule_on">自動排程：%1$s 至 %2$s</string>
+    <string name="kid_left_ten">今天還可以觀看 %1$d 分鐘</string>
+    <string name="kid_left_one">今天還可以觀看 1 分鐘</string>
+    <string name="kid_time_up">今天的觀看時間已用完</string>
+    <string name="kid_today_of">今日已觀看：%1$s／%2$s</string>
+    <string name="kid_btn_left">兒童模式・剩餘 %1$d 分鐘</string>
+    <string name="kid_left_today">今日剩餘時間：%1$d 分鐘</string>
+    <string name="kid_limit_weekdays">星期一至星期五：%1$s</string>
+    <string name="kid_limit_weekend">星期六、星期日：%1$s</string>
+    <string name="kid_no_limit">不限時間</string>
+    <string name="kid_hours">%1$d 小時</string>
+    <string name="kid_extra">今日額外增加 %1$d 分鐘</string>
+    <string name="kid_today_of_extra">今日已觀看：%1$s／%2$s（額外增加 %3$s）</string>
+    <string name="kid_remove_extra">取消今日額外時間（%1$d 分鐘）</string>
+    <string name="kid_hello">孩子！今天想看什麼呢？</string>
+    <string-array name="kid_hello_phrases">
+        <item>今天也要開開心心喔！</item>
+        <item>歡迎回來！記得適時休息喔！</item>
+        <item>看一會兒，也要起來動一動！</item>
+        <item>喝杯水，讓眼睛休息一下吧！</item>
+        <item>今天有沒有出去玩呢？</item>
+        <item>別忘了還有好多有趣的事情等著你！</item>
+        <item>動一動身體，讓自己更有活力！</item>
+        <item>閱讀一本書，也是一場精彩冒險！</item>
+        <item>記得和家人朋友分享快樂喔！</item>
+        <item>眼睛累了嗎？休息一下再繼續！</item>
+        <item>今天也要照顧好自己的身體！</item>
+        <item>看完這一段，起來伸展一下吧！</item>
+    </string-array>
+    <string name="kid_schedule_always">永遠啟用兒童模式（大人需使用密碼離開）</string>
+    <!-- yecoTV: Usage statistics -->
+    <string name="usage_menu">電視使用統計</string>
+    <string name="usage_title">電視使用時間</string>
+    <string name="usage_today">今天</string>
+    <string name="usage_week">最近 7 天</string>
+    <string name="usage_month">最近 30 天</string>
+    <string name="usage_apps">應用程式</string>
+    <string name="usage_nothing">目前沒有使用紀錄，使用應用程式後再回來查看。</string>
+    <string name="usage_no_permission">尚未授予使用情況存取權限。請在電腦執行：adb shell appops set %1$s GET_USAGE_STATS allow</string>
+    <string name="usage_split">大人：%1$s・小朋友：%2$s</string>
+    <string name="usage_vs_before">與前一個相同期間相比：%1$s</string>
+    <string name="usage_average">每日平均使用時間：%1$s</string>
+    <string name="usage_minutes">%1$d 分鐘</string>
+    <string name="usage_hours_minutes">%1$d 小時 %2$d 分鐘</string>
+    <string name="usage_day_note">每日統計從凌晨 5:00 開始：%1$s</string>
+    <string name="usage_kids_busiest">小朋友最常使用電視的日子：%1$s（%2$s）</string>
 </resources>

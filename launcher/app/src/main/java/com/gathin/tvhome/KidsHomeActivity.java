@@ -89,12 +89,20 @@ public final class KidsHomeActivity extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(64), dp(48), dp(64), dp(44));
         TextView hello = new TextView(this);
-        hello.setText(R.string.kid_hello);
-        hello.setTextSize(48);
+        // ===隨機片語=========================
+        String[] greetings = getResources().getStringArray(R.array.kid_hello_phrases );
+        int randomIndex = new java.util.Random().nextInt(greetings.length);
+        hello.setText(greetings[randomIndex]);
+        hello.setTextSize(42);
+        // ===隨機片語=========================
         hello.setTypeface(Typeface.DEFAULT_BOLD);
         hello.setTextColor(Color.WHITE);
         hello.setShadowLayer(8 * density, 0, 2 * density, 0x66000000);
         column.addView(hello);
+        // ===增加hello與today_of間距=========================
+        View spacer = new View(this);
+        column.addView(spacer, new LinearLayout.LayoutParams(1, dp(16)));
+        // ===增加hello與today_of間距=========================
         total = new TextView(this);
         total.setTextSize(24);
         total.setTextColor(0xFFFFE9A8);
