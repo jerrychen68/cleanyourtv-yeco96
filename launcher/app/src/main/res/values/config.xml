@@ -226,7 +226,8 @@
          on, HomeKeyService (HOME_KEY_SERVICE=1) sends a Live TV window back to Home; the first key hands control
          to the user, so opening Live TV on purpose is never undone. The opposite of boot_to_live_tv, and ignored
          when that is on. A theme's config.json can set it too. Off by default. -->
-    <bool name="power_on_home">false</bool>
+    <!-- By jerry 20261203. -->
+    <bool name="power_on_home">true</bool>
     <!-- Home at every power-on, whatever the firmware put in front (the last HDMI input, Live TV or an app),
          for TVs that come back to the last source, like Philips. Needs HOME_KEY_SERVICE=1; a key pressed first
          wins. Ignored with boot_to_live_tv or an Open on start app. Can also be set with "power_on_home_always". -->
@@ -280,7 +281,8 @@
     <bool name="dock_row">true</bool>
     <!-- Inputs, Wi-Fi and Settings folded into one round gear at the top right, like Google TV: OK drops a menu
          with the three, hold OK keeps the launcher menu. Off by default; a theme can set "top_menu": true. -->
-    <bool name="top_menu">false</bool>
+    <!-- By jerry 20261203. -->
+    <bool name="top_menu">true</bool>
     <!-- A direct Launcher settings action instead of TV Settings in the header (or top_menu).
          Off by default; a theme can set "launcher_settings_button": true. -->
     <bool name="launcher_settings_button">false</bool>
@@ -372,7 +374,8 @@
          publish to the TV's programme guide), with its poster, a progress bar and the title. false leaves it out and
          the launcher then neither reads the guide nor downloads a poster. Can also be set with "continue_row": false in
          a theme's config.json, or from Launcher settings on the TV. -->
-    <bool name="continue_row">true</bool>
+    <!-- By jerry 20261203. -->
+    <bool name="continue_row">false</bool>
     <!-- TMDb movie backdrops as the wallpaper, with a panel of the movie's title, stars, year, genres, runtime and
          overview. It needs a free TMDb API key, kept in tmdb_key.txt in the launcher's files folder on the TV (never
          inside the APK or a theme). Once a day it downloads about 20 backdrops from api.themoviedb.org and
@@ -445,7 +448,8 @@
          before settling. false: both go straight there, with no bounce, while scrolling stays smooth
          (reduced_motion also removes the overshoot, but scrolls in one jump). Can also be set with
          "focus_overshoot" in a theme's config.json. -->
-    <bool name="focus_overshoot">true</bool>
+    <!-- By jerry 20261203. -->
+    <bool name="focus_overshoot">false</bool>
 
     <!-- One line under the clock: CPU, free memory and free storage. Off by default; a theme can set
          "show_stats": true. Nothing is read, and the clock does not move, while this is false. -->
@@ -526,5 +530,6 @@
     </string-array>
     <!-- Kids mode (usage_limit): at the PIN prompt this code lets a grown-up who forgot the PIN choose a new one. It is in the
          source, so change it here (or in a theme) for any TV a child might have read it on. -->
-    <string name="kid_master_pin" translatable="false">2580</string>
+    <!-- By jerry 20261203. -->
+    <string name="kid_master_pin" translatable="false">7997</string>
 </resources>
