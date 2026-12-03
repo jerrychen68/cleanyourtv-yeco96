@@ -179,6 +179,11 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/usage_guard_service" />
         </service>
+        <!-- 觀看時間上傳 Google spreadsheets -->
+        <service android:name=".UsageUploadJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+        <!-- 觀看時間上傳 Google spreadsheets -->
         <activity
             android:name=".QuickSettingsActivity"
             android:exported="false"
