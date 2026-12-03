@@ -1041,6 +1041,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        // ===觀看時間上傳 Google spreadsheets=========================
+        UsageUploadJob.schedule(getApplicationContext());
+        // ===觀看時間上傳 Google spreadsheets=========================
         resumed = true;
         UsageGuard.applySchedule(this);
         if (UsageGuard.isActive(this)) {

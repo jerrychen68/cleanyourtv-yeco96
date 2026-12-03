@@ -73,4 +73,16 @@ final class UsageStore extends SQLiteOpenHelper {
     synchronized void clearAll() {
         getWritableDatabase().delete("daily", null, null);
     }
+
+    // ===觀看時間上傳 Google spreadsheets=========================
+    /** Seconds per app and profile on one day, for the sheet upload. */
+    synchronized List<String[]> dayRows(String day) {
+        List<String[]> rows = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT pkg, profile, seconds FROM daily WHERE day = ?", new String[]{day})) {
+            while (c.moveToNext()) rows.add(new String[]{c.getString(0), c.getString(1), String.valueOf(c.getLong(2))});
+        }
+        return rows;
+    }
+    // ===觀看時間上傳 Google spreadsheets=========================
 }

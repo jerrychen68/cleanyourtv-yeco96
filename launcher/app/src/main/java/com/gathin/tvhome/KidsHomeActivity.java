@@ -146,6 +146,13 @@ public final class KidsHomeActivity extends Activity {
         }
         UsageGuard.ensureService(this);
         UsageTracker.update(getApplicationContext(), UsageReport.CHILD);
+        // ===觀看時間上傳 Google spreadsheets=========================
+        UsageGuard.ensureService(this);
+        UsageTracker.update(getApplicationContext(), UsageReport.CHILD);
+        UsageUploadJob.schedule(getApplicationContext());
+        UsageGuard.checkNotice(this);
+        build();
+        // ===觀看時間上傳 Google spreadsheets=========================
         UsageGuard.checkNotice(this);
         build();
     }
