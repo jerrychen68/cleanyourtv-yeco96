@@ -8,6 +8,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
+// ===上下置中=========================
+import android.view.View;
+// ===上下置中=========================
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -40,6 +43,10 @@ public final class KidModeActivity extends Activity {
     private float density;
     private TextView title;
     private TextView hint;
+    // ===上下置中=========================
+    private LinearLayout page;
+    private ScrollView scroller;
+    // ===上下置中=========================
     private LinearLayout pinRow;
     private LinearLayout options;
 
@@ -53,7 +60,11 @@ public final class KidModeActivity extends Activity {
         super.onCreate(state);
         density = getResources().getDisplayMetrics().density;
         mode = getIntent().getIntExtra(EXTRA_MODE, MODE_MANAGE);
-        LinearLayout page = new LinearLayout(this);
+        // ===上下置中=========================
+        page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setGravity(Gravity.CENTER);
+        // ===上下置中=========================
         page.setOrientation(LinearLayout.VERTICAL);
         page.setGravity(Gravity.CENTER_HORIZONTAL);
         page.setBackgroundColor(0xFF101419);
@@ -74,7 +85,10 @@ public final class KidModeActivity extends Activity {
         options = new LinearLayout(this);
         options.setOrientation(LinearLayout.VERTICAL);
         // The list is longer than the screen: it scrolls, and the focused row stays in view.
-        ScrollView scroller = new ScrollView(this);
+        // ===上下置中=========================
+        scroller = new ScrollView(this);
+        scroller.setVisibility(View.GONE);
+        // ===上下置中=========================
         scroller.setVerticalScrollBarEnabled(false);
         scroller.addView(options, new FrameLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams optionsAt = new LinearLayout.LayoutParams(dp(520), 0, 1f);
@@ -107,6 +121,15 @@ public final class KidModeActivity extends Activity {
         stage = next;
         options.removeAllViews();
         pinRow.removeAllViews();
+        // ===上下置中=========================
+        if (next == Stage.OPTIONS) {
+            scroller.setVisibility(View.VISIBLE);
+            page.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        } else {
+            scroller.setVisibility(View.GONE);
+            page.setGravity(Gravity.CENTER);
+        }
+        // ===上下置中=========================
         hint.setText(R.string.kid_pin_hint);
         if (next == Stage.OPTIONS) {
             showOptions();
