@@ -151,12 +151,45 @@ public final class KidsHomeActivity extends Activity {
                 : extra > 0 ? getString(R.string.kid_today_of_extra, duration(all), duration(limit * 60L), duration(extra * 60L))
                 : getString(R.string.kid_today_of, duration(all), duration(limit * 60L)));
         showBar(all, limit, extra);
+        // ===APP排序=========================
         Set<String> allowed = UsageGuard.allowed(this);
         List<String> shown = new ArrayList<>();
-        for (String pkg : allowed) {
-            if (!up && launchIntent(pm, pkg) != null) shown.add(pkg);   // time is up: no app tiles, only Grown-ups
+        Config config = Config.load(this);
+        Order savedOrder = Order.load(Order.file(this));
+        Map<String, Integer> ranks = new HashMap<>();
+        if (savedOrder != null && savedOrder.dock.equals(Order.dockKey(config.dockApps))) {
+            for (int i = 0; i < savedOrder.keys.size(); i++) {
+                String key = savedOrder.keys.get(i);
+                int slash = key.indexOf('/');
+                if (slash > 0) {
+                    String pkg = key.substring(0, slash);
+                    ranks.putIfAbsent(pkg, i);
+                }
+            }
         }
-        shown.sort((a, b) -> label(pm, a).compareToIgnoreCase(label(pm, b)));
+        for (String pkg : allowed) {
+            if (!up && launchIntent(pm, pkg) != null) {
+                shown.add(pkg);
+            }
+        }
+        shown.sort((a, b) -> {
+            Integer ra = ranks.get(a);
+            Integer rb = ranks.get(b);
+            if (ra != null || rb != null) {
+                if (ra == null) return 1;
+                if (rb == null) return -1;
+                return Integer.compare(ra, rb);
+            }
+            int da = config.dockApps.indexOf(a);
+            int db = config.dockApps.indexOf(b);
+            if (da >= 0 || db >= 0) {
+                if (da < 0) return 1;
+                if (db < 0) return -1;
+                return Integer.compare(da, db);
+            }
+            return label(pm, a).compareToIgnoreCase(label(pm, b));
+        });
+        // ===APP排序=========================
         View first = null;
         for (String pkg : shown) {
             Intent launch = launchIntent(pm, pkg);
