@@ -40,6 +40,9 @@ public final class KidsHomeActivity extends Activity {
     private LinearLayout barTrack;
     private View barFill;
     private float density;
+    // ===APP寬度=========================
+    private int tileWidth;
+    // ===APP寬度=========================
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -50,6 +53,10 @@ public final class KidsHomeActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         density = getResources().getDisplayMetrics().density;
+        // ===APP寬度=========================
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        tileWidth = Math.max(dp(1), (screenWidth - dp(128 + 40 + 64)) / 4);
+        // ===APP寬度=========================
         FrameLayout root = new FrameLayout(this);
         root.addView(new KidsBackground(this), new FrameLayout.LayoutParams(-1, -1));
 
@@ -82,6 +89,9 @@ public final class KidsHomeActivity extends Activity {
         scroll.setClipToPadding(false);
         tiles = new LinearLayout(this);
         tiles.setOrientation(LinearLayout.HORIZONTAL);
+        // ===APP寬度=========================
+        tiles.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        // ===APP寬度=========================
         tiles.setGravity(Gravity.CENTER);
         tiles.setPadding(dp(20), dp(30), dp(20), dp(26));
         scroll.addView(tiles);
@@ -152,6 +162,7 @@ public final class KidsHomeActivity extends Activity {
                 : getString(R.string.kid_today_of, duration(all), duration(limit * 60L)));
         showBar(all, limit, extra);
         // ===APP排序=========================
+        // 修改 兒童模式 APP排序，依照成人模式的排序規則，並且忽略已經被移除的 APP
         Set<String> allowed = UsageGuard.allowed(this);
         List<String> shown = new ArrayList<>();
         Config config = Config.load(this);
@@ -306,6 +317,9 @@ public final class KidsHomeActivity extends Activity {
             used.setGravity(Gravity.CENTER);
             tile.addView(used);
         }
+        // ===APP寬度=========================
+        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(tileWidth, dp(190));
+        // ===APP寬度=========================
         LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(200), dp(190));
         at.setMarginEnd(dp(16));
         tile.setLayoutParams(at);
