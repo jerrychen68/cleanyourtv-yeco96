@@ -58,7 +58,32 @@ public final class KidsHomeActivity extends Activity {
         tileWidth = Math.max(dp(1), (screenWidth - dp(128 + 40 + 64)) / 4);
         // ===APP寬度=========================
         FrameLayout root = new FrameLayout(this);
-        root.addView(new KidsBackground(this), new FrameLayout.LayoutParams(-1, -1));
+        // ===隨機背景=========================
+        java.io.File dir = getExternalFilesDir(null);
+        List<java.io.File> backgrounds = new ArrayList<>();
+        for (int i = 1; i <= 99; i++) {
+            for (String ext : new String[]{".jpg", ".png"}) {
+                java.io.File f = new java.io.File(dir, "kids_background_" + i + ext);
+                if (f.exists()) { backgrounds.add(f); break; }
+            }
+        }
+        if (!backgrounds.isEmpty()) {
+            int minute = java.time.LocalTime.now().getMinute();
+            int index = ((minute - 1 + 60) % 60 / 5) % backgrounds.size();
+            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(
+                    backgrounds.get(index).getAbsolutePath());
+            if (bmp != null) {
+                ImageView background = new ImageView(this);
+                background.setImageBitmap(bmp);
+                background.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                root.addView(background, new FrameLayout.LayoutParams(-1, -1));
+            } else {
+                root.addView(new KidsBackground(this), new FrameLayout.LayoutParams(-1, -1));
+            }
+        } else {
+            root.addView(new KidsBackground(this), new FrameLayout.LayoutParams(-1, -1));
+        }
+        // ===隨機背景=========================
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
