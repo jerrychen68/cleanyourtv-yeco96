@@ -360,7 +360,6 @@ public final class KidsHomeActivity extends Activity {
         // ===APP寬度=========================
         LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(tileWidth, dp(190));
         // ===APP寬度=========================
-        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(dp(200), dp(190));
         at.setMarginEnd(dp(16));
         tile.setLayoutParams(at);
         return tile;
