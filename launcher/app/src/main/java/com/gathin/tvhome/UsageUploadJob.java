@@ -67,29 +67,26 @@ public class UsageUploadJob extends JobService {
             android.util.Log.i("UsageUploadJob", "檔案=" + f.getAbsolutePath() + " exists=" + f.exists());
             if (!f.exists()) return true;
             String url;
-            String secret;
             String tvName;
             try (BufferedReader r = new BufferedReader(new FileReader(f))) {
                 url = r.readLine();
-                secret = r.readLine();
                 tvName = r.readLine();
-                if (url == null || secret == null || tvName == null) {
-                    android.util.Log.w("UsageUploadJob", "UploadSheet.txt 少於 3 行");
+                if (url == null || tvName == null) {
+                    android.util.Log.w("UsageUploadJob", "UploadSheet.txt 少於 2 行");
                     return false;
                 }
                 url = url.replace("\uFEFF", "").trim();
-                secret = secret.trim();
                 tvName = tvName.trim();
             }
-            if (url.isEmpty() || secret.isEmpty() || tvName.isEmpty()) {
+            if (url.isEmpty() || tvName.isEmpty()) {
                 android.util.Log.w("UsageUploadJob", "UploadSheet.txt 有空白欄位");
                 return false;
             }
-            android.util.Log.i("UsageUploadJob", "讀到 url=" + url.length() + " tv=" + tvName + " secretLen=" + secret.length());
+            android.util.Log.i("UsageUploadJob", "讀到 urlLen=" + url.length() + " tv=" + tvName);
             LocalDate today = LocalDate.parse(UsageGuard.today());
             if (!initialSyncChecked) {
                 android.util.Log.i("UsageUploadJob", "查詢GAS歷史日期，TV=" + tvName);
-                String lastDate = queryLastDate(url, secret, tvName);
+                String lastDate = queryLastDate(url, tvName);
                 LocalDate startDate;
                 if (lastDate == null || lastDate.isEmpty()) {
                     startDate = today.minusDays(29);
@@ -97,25 +94,25 @@ public class UsageUploadJob extends JobService {
                     startDate = LocalDate.parse(lastDate.replace('/', '-')).minusDays(1);
                 }
                 android.util.Log.i("UsageUploadJob", "歷史補傳：" + startDate + " ~ " + today);
-                for (LocalDate day = startDate; !day.isAfter(today); day = day.plusDays(1)) send(c, url, secret, tvName, day.toString());
+                for (LocalDate day = startDate; !day.isAfter(today); day = day.plusDays(1)) send(c, url, tvName, day.toString());
                 initialSyncChecked = true;
                 android.util.Log.i("UsageUploadJob", "歷史補傳完成，後續只上傳今天");
                 return true;
             }
             android.util.Log.i("UsageUploadJob", "日常同步：" + today);
-            return send(c, url, secret, tvName, today.toString());
+            return send(c, url, tvName, today.toString());
         }
     }
-    private static String queryLastDate(String url, String secret, String tvName) throws Exception {
-        JSONObject body = new JSONObject().put("action", "lastDate").put("secret", secret).put("tv", tvName);
+    private static String queryLastDate(String url, String tvName) throws Exception {
+        JSONObject body = new JSONObject().put("action", "lastDate").put("tv", tvName);
         JSONObject result = post(url, body);
         if (!result.optBoolean("ok")) throw new Exception("GAS查詢失敗：" + result.optString("err"));
         return result.optString("lastDate", "");
     }
-    private static boolean send(Context c, String url, String secret, String tvName, String day) throws Exception {
+    private static boolean send(Context c, String url, String tvName, String day) throws Exception {
         List<String[]> rows = UsageStore.of(c).dayRows(day);
         if (rows.isEmpty()) {
-            android.util.Log.i("UsageUploadJob", "無資料 " + day);   // 新增
+            android.util.Log.i("UsageUploadJob", "無資料 " + day);
             return true;
         }
         Map<String, Long> sec = new HashMap<>();
@@ -126,7 +123,7 @@ public class UsageUploadJob extends JobService {
         }
         JSONObject values = new JSONObject();
         for (Map.Entry<String, Long> e : sec.entrySet()) values.put(e.getKey(), Math.round(e.getValue() / 60.0));
-        JSONObject body = new JSONObject().put("action", "upload").put("secret", secret).put("date", day.replace('-', '/')).put("tv", tvName).put("values", values);
+        JSONObject body = new JSONObject().put("action", "upload").put("date", day.replace('-', '/')).put("tv", tvName).put("values", values);
         JSONObject result = post(url, body);
         boolean ok = result.optBoolean("ok");
         android.util.Log.i("UsageUploadJob", "上傳 " + tvName + " " + day + " 結果=" + ok);
