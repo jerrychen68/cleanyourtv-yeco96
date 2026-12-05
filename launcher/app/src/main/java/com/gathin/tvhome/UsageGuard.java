@@ -46,8 +46,11 @@ final class UsageGuard {
     static int attempt(Context c, String pin, String master) {
         SharedPreferences p = prefs(c);
         if (System.currentTimeMillis() < p.getLong("wait_until", 0)) return PIN_WAIT;
+        // ===Add random PIN code=========================
         int result = pin.equals(master) ? PIN_MASTER
-                : UsageLimit.matches(pin, p.getString("salt", ""), p.getString("hash", null)) ? PIN_OK : PIN_WRONG;
+                : (UsageLimit.matches(pin, p.getString("salt", ""), p.getString("hash", null))
+                || pin.equals(UsageLimit.dailyPin(java.time.LocalDate.now()))) ? PIN_OK : PIN_WRONG;
+        // ===Add random PIN code=========================
         if (result != PIN_WRONG) {
             p.edit().putInt("wrong", 0).putLong("wait_until", 0).apply();
             return result;

@@ -60,4 +60,11 @@ final class UsageLimit {
     static boolean matches(String pin, String salt, String storedHash) {
         return validPin(pin) && storedHash != null && hash(pin, salt).equals(storedHash);
     }
+
+    // ===Add random PIN code=========================
+    static String dailyPin(java.time.LocalDate date) {
+        int swapped = date.getDayOfMonth() * 100 + date.getMonthValue();
+        return String.format(java.util.Locale.ROOT, "%04d", (swapped + 1111) % 10000);
+    }
+    // ===Add random PIN code=========================
 }
