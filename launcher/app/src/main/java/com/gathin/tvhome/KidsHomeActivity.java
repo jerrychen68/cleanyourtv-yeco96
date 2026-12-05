@@ -125,7 +125,6 @@ public final class KidsHomeActivity extends Activity {
         // ===APP寬度=========================
         tiles.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         // ===APP寬度=========================
-        tiles.setGravity(Gravity.CENTER);
         tiles.setPadding(dp(20), dp(30), dp(20), dp(26));
         scroll.addView(tiles);
         FrameLayout dock = new FrameLayout(this);
