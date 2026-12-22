@@ -27,6 +27,10 @@ public final class UsageGuardService extends AccessibilityService {
     };
 
     private long lastBounce;
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+    /** 螢幕亮起後，給韌體多久時間切到 HDMI 輸入，超過才強制回兒童畫面。 */
+    private static final long WAKE_GRACE_MS = 4000L;
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
 
     /** Every 30 s with a limit, every 15 s in the last three minutes of it; a minute without one. */
     private long nextTickMs() {
@@ -59,14 +63,47 @@ public final class UsageGuardService extends AccessibilityService {
             String action = intent.getAction();
             if (action == null) return;
             if (Intent.ACTION_SCREEN_OFF.equals(action) || Intent.ACTION_DREAMING_STARTED.equals(action)) {
+                // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+                handler.removeCallbacks(wakeCheck);
+                if (Intent.ACTION_SCREEN_OFF.equals(action)) lastFront = null;   // 待機前的前景畫面不代表喚醒後的狀態
+                // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
                 UsageGuard.returnToKids(UsageGuardService.this);
             } else if (KidsSchedule.always(UsageGuard.schedule(UsageGuardService.this)) && UsageGuard.guarding(UsageGuardService.this)) {
-                performGlobalAction(GLOBAL_ACTION_HOME);
-                startActivity(new Intent(UsageGuardService.this, KidsHomeActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+                if (Intent.ACTION_SCREEN_ON.equals(action)) {
+                    // HDMI 上的裝置（例如 Switch）可能透過 HDMI-CEC 喚醒電視，韌體隨後會切到該輸入：
+                    // 先等一下，如果電視已經切到該輸入就不攔截。
+                    handler.removeCallbacks(wakeCheck);
+                    handler.postDelayed(wakeCheck, WAKE_GRACE_MS);
+                } else {
+                    goKids();
+                }
+                // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
             }
         }
     };
+
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+    private final Runnable wakeCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (!UsageGuard.guarding(UsageGuardService.this)) return;
+            if (isHdmiInputWindow(lastFront, null)) return;
+            goKids();
+        }
+    };
+
+    private void goKids() {
+        performGlobalAction(GLOBAL_ACTION_HOME);
+        startActivity(new Intent(this, KidsHomeActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+    }
+
+    /** 判斷是否為 HDMI 輸入畫面（含 Switch 經 HDMI-CEC 切過去的）：電視輸入 app 在前景、且時間未用完。 */
+    private boolean isHdmiInputWindow(String pkg, CharSequence cls) {
+        return !UsageGuard.timeUp(this) && KidsPolicy.hdmiInput(pkg, UsageGuard.liveTvPackage(this));
+    }
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
 
     /**
      * A big card on top of whatever is playing, for eight seconds, that takes no focus and no keys, so the video keeps
@@ -134,6 +171,9 @@ public final class UsageGuardService extends AccessibilityService {
         check();
         if (pkg != null) lastFront = pkg.toString();
         if (pkg == null || !UsageGuard.guarding(this)) return;
+        // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+        if (isHdmiInputWindow(pkg.toString(), cls)) return;
+        // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
         // With the time used up nothing is allowed but the kids' screen.
         java.util.Set<String> allowed = UsageGuard.timeUp(this) ? java.util.Collections.<String>emptySet() : UsageGuard.allowed(this);
         if (!KidsPolicy.bounce(true, pkg.toString(), getPackageName(), allowed, keyboards())) return;
@@ -185,6 +225,9 @@ public final class UsageGuardService extends AccessibilityService {
             // never registered
         }
         handler.removeCallbacks(tick);
+        // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+        handler.removeCallbacks(wakeCheck);
+        // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
         super.onDestroy();
     }
 }

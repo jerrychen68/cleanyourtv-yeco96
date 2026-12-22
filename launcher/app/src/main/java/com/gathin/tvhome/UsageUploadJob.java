@@ -36,6 +36,11 @@ public class UsageUploadJob extends JobService {
         KNOWN.put("com.js.litv.home", "LiTV");
         KNOWN.put("org.xbmc.kodi", "Kodi");
     }
+    // ===兒童欄位：試算表沒有的 app 併入「其他」，避免時間遺失=========================
+    /** 試算表裡「/兒」欄位只有這幾個；其他 app 的兒童時間要併入「其他/兒」，否則 Apps Script 會直接丟掉。 */
+    private static final java.util.Set<String> KIDS_COLUMNS =
+            new java.util.HashSet<>(java.util.Arrays.asList("Youtube", "Smarttube", "公視+", "HDMI", "其他"));
+    // ===兒童欄位：試算表沒有的 app 併入「其他」，避免時間遺失=========================
     static void schedule(Context c) {
         JobScheduler js = (JobScheduler)c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js == null || js.getPendingJob(JOB_ID) != null) return;
@@ -94,7 +99,14 @@ public class UsageUploadJob extends JobService {
                     startDate = LocalDate.parse(lastDate.replace('/', '-')).minusDays(1);
                 }
                 android.util.Log.i("UsageUploadJob", "歷史補傳：" + startDate + " ~ " + today);
-                for (LocalDate day = startDate; !day.isAfter(today); day = day.plusDays(1)) send(c, url, tvName, day.toString());
+                // ===補傳歷史日期有失敗時不標記完成，下次排程再試=========================
+                boolean allOk = true;
+                for (LocalDate day = startDate; !day.isAfter(today); day = day.plusDays(1)) allOk &= send(c, url, tvName, day.toString());
+                if (!allOk) {
+                    android.util.Log.w("UsageUploadJob", "歷史補傳有失敗，稍後重試");
+                    return false;
+                }
+                // ===補傳歷史日期有失敗時不標記完成，下次排程再試=========================
                 initialSyncChecked = true;
                 android.util.Log.i("UsageUploadJob", "歷史補傳完成，後續只上傳今天");
                 return true;
@@ -116,9 +128,17 @@ public class UsageUploadJob extends JobService {
             return true;
         }
         Map<String, Long> sec = new HashMap<>();
+        // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
+        String hdmi = UsageGuard.liveTvPackage(c);
+        // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
         for (String[] r : rows) {
-            String app = KNOWN.containsKey(r[0]) ? KNOWN.get(r[0]) : "其他";
+            // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
+            String app = !hdmi.isEmpty() && hdmi.equals(r[0]) ? "HDMI" : KNOWN.containsKey(r[0]) ? KNOWN.get(r[0]) : "其他";
+            // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
             String who = UsageReport.CHILD.equals(r[1]) ? "兒" : "大";
+            // ===兒童欄位：試算表沒有的 app 併入「其他」，避免時間遺失=========================
+            if ("兒".equals(who) && !KIDS_COLUMNS.contains(app)) app = "其他";
+            // ===兒童欄位：試算表沒有的 app 併入「其他」，避免時間遺失=========================
             sec.merge(app + "/" + who, Long.parseLong(r[2]), Long::sum);
         }
         JSONObject values = new JSONObject();

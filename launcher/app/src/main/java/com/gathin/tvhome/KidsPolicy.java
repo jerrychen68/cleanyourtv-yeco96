@@ -23,6 +23,17 @@ final class KidsPolicy {
 
     private KidsPolicy() { }
 
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+    /**
+     * 判斷是否為電視本身的輸入 app（live_tv_package）。
+     * HDMI 輸入不論是使用者自己切換，或是 Switch 開機後透過 HDMI-CEC 自動切換，視窗都會是這個套件。
+     * 天線與 AV 也共用這個套件，所以無法只分辨 Switch。
+     */
+    static boolean hdmiInput(String pkg, String liveTvPackage) {
+        return pkg != null && !pkg.isEmpty() && liveTvPackage != null && !liveTvPackage.isEmpty() && pkg.equals(liveTvPackage);
+    }
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+
     /** How long to wait before the next PIN try, after this many wrong ones in a row: none for five, then 30 s doubling to 5 min. */
     static long waitAfter(int wrong) {
         if (wrong < FREE_TRIES) return 0;

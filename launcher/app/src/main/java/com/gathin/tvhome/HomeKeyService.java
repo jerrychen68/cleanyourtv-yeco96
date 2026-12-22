@@ -315,7 +315,11 @@ public class HomeKeyService extends AccessibilityService {
             }
         }
         // power_on_home: the firmware opened Live TV by itself at power-on, before anyone pressed a key.
-        if (powerOnRedirect(powerOnLiveTv, event.getPackageName(), SystemClock.elapsedRealtime(), powerOnUntil)) {
+        // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+        // 兒童模式允許 HDMI 時不轉回 Home，否則 HDMI 裝置經 HDMI-CEC 喚醒電視也會被送回 Home。
+        if (powerOnRedirect(powerOnLiveTv, event.getPackageName(), SystemClock.elapsedRealtime(), powerOnUntil)
+                && !UsageGuard.hdmiOpen(this)) {
+        // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
             openHome();
             return;
         }

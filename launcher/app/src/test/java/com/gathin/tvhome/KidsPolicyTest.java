@@ -44,4 +44,17 @@ public class KidsPolicyTest {
         assertFalse(KidsPolicy.bounce(true, "android", "me", ALLOWED, Collections.emptySet()));
         assertFalse(KidsPolicy.bounce(true, null, "me", ALLOWED, KEYBOARDS));
     }
+
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+    @Test
+    public void theTvInputAppIsLetThroughOnlyWhenItIsTheLiveTvPackage() {
+        String tv = "com.mediatek.wwtv.tvcenter";
+        assertTrue(KidsPolicy.hdmiInput(tv, tv));
+        assertFalse(KidsPolicy.hdmiInput("com.netflix.ninja", tv));
+        assertFalse(KidsPolicy.hdmiInput(null, tv));
+        assertFalse(KidsPolicy.hdmiInput("", tv));
+        assertFalse(KidsPolicy.hdmiInput(tv, ""));
+        assertFalse(KidsPolicy.hdmiInput(tv, null));
+    }
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
 }

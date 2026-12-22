@@ -77,6 +77,20 @@ final class UsageGuard {
         prefs(c).edit().putStringSet("allowed", new java.util.HashSet<>(packages)).apply();
     }
 
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+    /**
+     * 兒童模式守衛中、而且今天的時間還沒用完時才回傳 true（HDMI 一律放行）。
+     * 任何錯誤都回傳 false：HomeKeyService 在使用者儲存空間解鎖前也會呼叫這裡，此時維持原本行為。
+     */
+    static boolean hdmiOpen(Context c) {
+        try {
+            return guarding(c) && !timeUp(c);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+    // ===不攔截HDMI，保留 HDMI-CEC 自動切換=========================
+
     /** True when kids mode is on and has apps to allow: then Home is the kids' screen and the guard sends other apps back. */
     static boolean guarding(Context c) {
         return isActive(c) && (!allowed(c).isEmpty() || timeUp(c));
@@ -89,8 +103,29 @@ final class UsageGuard {
 
     /** Seconds the kids have used the TV today (the day runs from 05:00 to 05:00). */
     static long usedSeconds(Context c) {
-        return UsageStore.of(c).daySeconds(today(), UsageReport.CHILD);
+        // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
+        return UsageStore.of(c).daySecondsExcept(today(), UsageReport.CHILD, liveTvPackage(c));
+        // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
     }
+
+    // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
+    private static volatile String liveTv;
+
+    /** live_tv_package：電視的輸入 app，HDMI 輸入的視窗屬於它。第一次讀取後記住，避免每次都重新載入設定。 */
+    static String liveTvPackage(Context c) {
+        String pkg = liveTv;
+        if (pkg == null) {
+            try {
+                pkg = Config.load(c).liveTvPackage;
+            } catch (RuntimeException e) {
+                pkg = c.getString(R.string.live_tv_package).trim();
+            }
+            if (pkg == null) pkg = "";
+            liveTv = pkg;
+        }
+        return pkg;
+    }
+    // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
 
     /** The daily limit for weekdays and for the weekend, in minutes (0: none). Two hours until changed. */
     static int weekdayLimit(Context c) {

@@ -70,8 +70,7 @@ public final class KidsHomeActivity extends Activity {
         if (!backgrounds.isEmpty()) {
             int minute = java.time.LocalTime.now().getMinute();
             int index = ((minute - 1 + 60) % 60 / 5) % backgrounds.size();
-            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(
-                    backgrounds.get(index).getAbsolutePath());
+            android.graphics.Bitmap bmp = decodeScaled(backgrounds.get(index).getAbsolutePath());
             if (bmp != null) {
                 ImageView background = new ImageView(this);
                 background.setImageBitmap(bmp);
@@ -146,11 +145,7 @@ public final class KidsHomeActivity extends Activity {
         UsageGuard.ensureService(this);
         UsageTracker.update(getApplicationContext(), UsageReport.CHILD);
         // ===觀看時間上傳 Google spreadsheets=========================
-        UsageGuard.ensureService(this);
-        UsageTracker.update(getApplicationContext(), UsageReport.CHILD);
         UsageUploadJob.schedule(getApplicationContext());
-        UsageGuard.checkNotice(this);
-        build();
         // ===觀看時間上傳 Google spreadsheets=========================
         UsageGuard.checkNotice(this);
         build();
@@ -160,6 +155,22 @@ public final class KidsHomeActivity extends Activity {
     public void onBackPressed() {
         // Nothing: the kids' screen is left only through the Grown-ups tile and the PIN.
     }
+
+    // ===隨機背景=========================
+    /** 依螢幕大小縮小後再載入背景圖：電視記憶體小，整張 4K 圖載入容易卡頓或記憶體不足，且每次回到兒童畫面都會重新載入。 */
+    private android.graphics.Bitmap decodeScaled(String path) {
+        android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        android.graphics.BitmapFactory.decodeFile(path, bounds);
+        int w = getResources().getDisplayMetrics().widthPixels;
+        int h = getResources().getDisplayMetrics().heightPixels;
+        int sample = 1;
+        while (bounds.outWidth / (sample * 2) >= w && bounds.outHeight / (sample * 2) >= h) sample *= 2;
+        android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+        opts.inSampleSize = sample;
+        return android.graphics.BitmapFactory.decodeFile(path, opts);
+    }
+    // ===隨機背景=========================
 
     private int dp(int value) {
         return Math.round(value * density);

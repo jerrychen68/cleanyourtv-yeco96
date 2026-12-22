@@ -59,6 +59,17 @@ final class UsageStore extends SQLiteOpenHelper {
         }
     }
 
+    // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
+    /** 某一天某個設定檔的秒數，但不含指定套件（電視的 HDMI 輸入 app），用來計算兒童的時間限制。 */
+    synchronized long daySecondsExcept(String day, String profile, String exceptPkg) {
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COALESCE(SUM(seconds), 0) FROM daily WHERE day = ? AND profile = ? AND pkg <> ?",
+                new String[]{day, profile, exceptPkg == null ? "" : exceptPkg})) {
+            return c.moveToFirst() ? c.getLong(0) : 0;
+        }
+    }
+    // ===HDMI 不計入兒童觀看時間，另列上傳 Google spreadsheets=========================
+
     /** Forgets what was counted for these apps. */
     synchronized void removeApps(java.util.Collection<String> packages) {
         SQLiteDatabase db = getWritableDatabase();
